@@ -1,29 +1,30 @@
 package org.example.bookstorespringboot.security;
 
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
-import java.util.function.Function;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
 public class JwtUtil {
 
-    @Value("${jwt.expiration}")
-    private long expiration;
+    private final Key secret;
+    private final long expiration;
 
-    private Key secret;
+    public JwtUtil(
+            @Value("${jwt.secret}") String secretString,
+            @Value("${jwt.expiration}") long expiration) {
 
-    public JwtUtil(@Value("${jwt.secret}") String secretString) {
-        secret = Keys.hmacShaKeyFor(secretString.getBytes(StandardCharsets.UTF_8));
+        this.expiration = expiration;
+        this.secret = Keys.hmacShaKeyFor(secretString.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String getJwtToken(String username) {
+    public String generateToken(String username) {
 
         return Jwts.builder()
                 .setSubject(username)
@@ -33,27 +34,11 @@ public class JwtUtil {
                 .compact();
     }
 
-    public boolean isValidToken(String token) {
-
-        Jws<Claims> claimsJws = Jwts.parserBuilder()
-                .setSigningKey(secret)
-                .build()
-                .parseClaimsJws(token);
-
-        return !claimsJws.getBody().getExpiration().before(new Date());
-    }
-
-    public String getUserName(String token) {
-        return getClaimFromToken(token, Claims::getSubject);
-    }
-
-    private <T> T getClaimFromToken(String token, Function<Claims, T> claimsResolver) {
-        final Claims claims = Jwts.parserBuilder()
+    public Claims getClaims(String token) {
+        return Jwts.parserBuilder()
                 .setSigningKey(secret)
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
-
-        return claimsResolver.apply(claims);
     }
 }

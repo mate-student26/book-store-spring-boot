@@ -36,7 +36,7 @@ public class AuthenticationController {
 
     @PostMapping("/login")
     @Operation(summary = "User login", description = "Login user")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.OK)
     public UserLoginResponseDto login(@Valid @RequestBody UserLoginRequestDto request) {
         return authenticationService.authenticate(request);
     }
