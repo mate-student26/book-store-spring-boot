@@ -32,8 +32,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = getToken(request);
 
         if (token != null
-        && SecurityContextHolder.getContext()
-                .getAuthentication() == null) {
+                && SecurityContextHolder.getContext()
+                    .getAuthentication() == null) {
 
             try {
                 Claims claims = jwtUtil.getClaims(token);
