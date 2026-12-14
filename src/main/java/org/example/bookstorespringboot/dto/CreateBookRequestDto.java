@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.util.Set;
 import lombok.Data;
 import org.example.bookstorespringboot.validation.Isbn;
 
@@ -28,4 +29,6 @@ public class CreateBookRequestDto {
     private String description;
 
     private String coverImage;
+
+    private Set<Long> categoryIds;
 }
