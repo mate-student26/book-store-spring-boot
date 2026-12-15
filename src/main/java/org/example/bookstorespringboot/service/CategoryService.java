@@ -1,5 +1,6 @@
 package org.example.bookstorespringboot.service;
 
+import org.example.bookstorespringboot.dto.BookDtoWithoutCategoryIds;
 import org.example.bookstorespringboot.dto.CategoryDto;
 import org.example.bookstorespringboot.dto.CreateCategoryRequestDto;
 import org.example.bookstorespringboot.dto.UpdateCategoryRequestDto;
@@ -17,4 +18,6 @@ public interface CategoryService {
     CategoryDto update(Long id, UpdateCategoryRequestDto updateCategoryRequestDto);
 
     void deleteById(Long id);
+
+    Page<BookDtoWithoutCategoryIds> getBooksByCategoryId(Long id, Pageable pageable);
 }

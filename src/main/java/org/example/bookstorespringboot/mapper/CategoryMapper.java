@@ -18,6 +18,6 @@ public interface CategoryMapper {
     Category toEntity(CreateCategoryRequestDto createCategoryRequestDto);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    void updateCategoryDto(UpdateCategoryRequestDto updateCategoryRequestDto,
+    void updateCategoryFromDto(UpdateCategoryRequestDto updateCategoryRequestDto,
                            @MappingTarget Category category);
 }

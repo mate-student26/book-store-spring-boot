@@ -4,10 +4,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.example.bookstorespringboot.config.MapperConfig;
 import org.example.bookstorespringboot.dto.BookDto;
+import org.example.bookstorespringboot.dto.BookDtoWithoutCategoryIds;
 import org.example.bookstorespringboot.dto.CreateBookRequestDto;
 import org.example.bookstorespringboot.dto.UpdateBookRequestDto;
 import org.example.bookstorespringboot.model.Book;
 import org.example.bookstorespringboot.model.Category;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -17,7 +19,6 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 @Mapper(config = MapperConfig.class)
 public interface BookMapper {
 
-    @Mapping(target = "categoryNames", source = "categories")
     BookDto toDto(Book book);
 
     @Mapping(target = "categories", ignore = true)
@@ -27,13 +28,18 @@ public interface BookMapper {
     @Mapping(target = "categories", ignore = true)
     void updateBookDto(UpdateBookRequestDto updateBookRequestDto, @MappingTarget Book book);
 
-    default Set<String> mapCategories(Set<Category> categories) {
-        if (categories == null) {
-            return Set.of();
-        }
+    BookDtoWithoutCategoryIds toDtoWithoutCategories(Book book);
 
-        return categories.stream()
-                .map(Category::getName)
+    @AfterMapping
+    default void setCategoryIds(
+            @MappingTarget BookDto bookDto,
+            Book book) {
+
+        Set<Long> categoryIds = book.getCategories()
+                .stream()
+                .map(Category::getId)
                 .collect(Collectors.toSet());
+
+        bookDto.setCategoryIds(categoryIds);
     }
 }

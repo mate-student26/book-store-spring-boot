@@ -34,6 +34,7 @@ public class BookServiceImpl implements BookService {
     private final CategoryRepository categoryRepository;
 
     @Override
+    @Transactional
     public BookDto save(CreateBookRequestDto createBookRequestDto) {
 
         Book book = bookMapper.toModel(createBookRequestDto);
@@ -63,12 +64,14 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<BookDto> findAll(Pageable pageable) {
         return bookRepository.findAll(pageable)
                 .map(bookMapper::toDto);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public BookDto findById(Long id) {
         Book book = bookRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -77,6 +80,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @Transactional
     public BookDto update(Long id, UpdateBookRequestDto updateBookRequestDto) {
         Book book = bookRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -103,6 +107,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @Transactional
     public void deleteById(Long id) {
         Book book = bookRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -112,6 +117,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<BookDto> searchBooks(BookSearchParametersDto params,
                                      SearchOperator operator,
                                      Pageable pageable) {
@@ -132,12 +138,5 @@ public class BookServiceImpl implements BookService {
 
     private String normalizeIsbn(String isbn) {
         return isbn.replaceAll("[\\s-]", "");
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Page<BookDto> findBooksByCategoryIds(Set<Long> categoryIds, Pageable pageable) {
-        return bookRepository.findAllByCategoryIds(categoryIds, pageable)
-                .map(bookMapper::toDto);
     }
 }

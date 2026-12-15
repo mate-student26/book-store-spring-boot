@@ -2,10 +2,12 @@ package org.example.bookstorespringboot.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import org.example.bookstorespringboot.validation.FieldMatch;
 
-@Data
+@Getter
+@Setter
 @FieldMatch(first = "password",
             second = "repeatPassword",
             message = "Password does not match")

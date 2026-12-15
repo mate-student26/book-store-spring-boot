@@ -3,10 +3,13 @@ package org.example.bookstorespringboot.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.example.bookstorespringboot.dto.BookDtoWithoutCategoryIds;
 import org.example.bookstorespringboot.dto.CategoryDto;
 import org.example.bookstorespringboot.dto.CreateCategoryRequestDto;
 import org.example.bookstorespringboot.dto.UpdateCategoryRequestDto;
+import org.example.bookstorespringboot.service.BookService;
 import org.example.bookstorespringboot.service.CategoryService;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
@@ -29,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class CategoryController {
 
     private final CategoryService categoryService;
+    private final BookService bookService;
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
@@ -51,7 +55,7 @@ public class CategoryController {
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('USER')")
     @Operation(summary = "Get category by ID", description = "Get category by ID")
-    public CategoryDto getCategoryById(Long id) {
+    public CategoryDto getCategoryById(@PathVariable Long id) {
         return categoryService.getById(id);
     }
 
@@ -65,10 +69,19 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN)")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Delete category by ID",
             description = "Delete category by ID (soft delete)")
-    public void deleteCategory(Long id) {
+    public void deleteCategory(@PathVariable Long id) {
         categoryService.deleteById(id);
+    }
+
+    @GetMapping("/{id}/books")
+    @Operation(summary = "Find books by category", description = "Get all books by category")
+    @PreAuthorize("hasRole('USER')")
+    public Page<BookDtoWithoutCategoryIds> getBooksByCategoryIds(
+            @PathVariable @Positive Long id,
+            Pageable pageable) {
+        return categoryService.getBooksByCategoryId(id, pageable);
     }
 }

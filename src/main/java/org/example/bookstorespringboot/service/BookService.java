@@ -1,6 +1,5 @@
 package org.example.bookstorespringboot.service;
 
-import java.util.Set;
 import org.example.bookstorespringboot.dto.BookDto;
 import org.example.bookstorespringboot.dto.BookSearchParametersDto;
 import org.example.bookstorespringboot.dto.CreateBookRequestDto;
@@ -24,6 +23,4 @@ public interface BookService {
     Page<BookDto> searchBooks(BookSearchParametersDto params,
                               SearchOperator operator,
                               Pageable pageable);
-
-    Page<BookDto> findBooksByCategoryIds(Set<Long> categories, Pageable pageable);
 }

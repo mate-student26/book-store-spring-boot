@@ -3,10 +3,6 @@ package org.example.bookstorespringboot.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.example.bookstorespringboot.dto.BookDto;
 import org.example.bookstorespringboot.dto.BookSearchParametersDto;
@@ -89,16 +85,5 @@ public class BookController {
             BookSearchParametersDto searchParameters,
             @RequestParam(defaultValue = "AND") SearchOperator operator) {
         return bookService.searchBooks(searchParameters, operator, pageable);
-    }
-
-    @GetMapping("/categories")
-    @Operation(summary = "Find books by categories", description = "Get all books by categories")
-    @PreAuthorize("hasRole('USER')")
-    public Page<BookDto> findBooksByCategoryIds(
-            @RequestParam
-            @NotEmpty(message = "Provide at least one category ID")
-            Set<@NotNull @Positive Long> categoryIds,
-            Pageable pageable) {
-        return bookService.findBooksByCategoryIds(categoryIds, pageable);
     }
 }
