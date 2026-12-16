@@ -1,7 +1,6 @@
 package org.example.bookstorespringboot.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.example.bookstorespringboot.dto.BookDtoWithoutCategoryIds;
 import org.example.bookstorespringboot.dto.CategoryDto;
 import org.example.bookstorespringboot.dto.CreateCategoryRequestDto;
 import org.example.bookstorespringboot.dto.UpdateCategoryRequestDto;
@@ -62,6 +61,13 @@ public class CategoryServiceImpl implements CategoryService {
                         "Category with id " + id + " not found"
                 ));
 
+        if (categoryRepository.existsByNameAndIdNot(updateCategoryRequestDto.name(), id)) {
+            throw new CategoryAlreadyExistsException(
+                    "Category with name "
+                            + updateCategoryRequestDto.name() + " already exists"
+            );
+        }
+
         categoryMapper.updateCategoryFromDto(updateCategoryRequestDto, category);
         return categoryMapper.toDto(categoryRepository.save(category));
     }
@@ -75,18 +81,5 @@ public class CategoryServiceImpl implements CategoryService {
                 ));
 
         categoryRepository.delete(category);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Page<BookDtoWithoutCategoryIds> getBooksByCategoryId(Long id, Pageable pageable) {
-
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Category with ID " + id + " not found"
-                ));
-
-        return categoryRepository.findAllByCategoryId(category.getId(), pageable)
-                .map(bookMapper::toDtoWithoutCategories);
     }
 }

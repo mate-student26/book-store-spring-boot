@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.example.bookstorespringboot.dto.BookDto;
+import org.example.bookstorespringboot.dto.BookDtoWithoutCategoryIds;
 import org.example.bookstorespringboot.dto.BookSearchParametersDto;
 import org.example.bookstorespringboot.dto.CreateBookRequestDto;
 import org.example.bookstorespringboot.dto.UpdateBookRequestDto;
@@ -39,16 +40,7 @@ public class BookServiceImpl implements BookService {
 
         Book book = bookMapper.toModel(createBookRequestDto);
 
-        Set<Category> categories = new HashSet<>();
-
-        for (Long categoryId : createBookRequestDto.getCategoryIds()) {
-            Category category = categoryRepository.findById(categoryId)
-                    .orElseThrow(() -> new EntityNotFoundException(
-                            "Category with ID " + categoryId + " not found"));
-            categories.add(category);
-        }
-
-        book.setCategories(categories);
+        book.setCategories(getCategoriesByIds(createBookRequestDto.getCategoryIds()));
 
         String normalizedIsbn = normalizeIsbn(book.getIsbn());
 
@@ -57,7 +49,7 @@ public class BookServiceImpl implements BookService {
                     "ISBN: " + normalizedIsbn + " already exists!");
         }
 
-        book.setIsbn(normalizeIsbn(book.getIsbn()));
+        book.setIsbn(normalizedIsbn);
 
         Book saved = bookRepository.save(book);
         return bookMapper.toDto(saved);
@@ -90,15 +82,8 @@ public class BookServiceImpl implements BookService {
         book.setIsbn(normalizeIsbn(book.getIsbn()));
 
         if (updateBookRequestDto.categoryIds() != null) {
-            Set<Category> categories = new HashSet<>();
-            for (Long categoryId : updateBookRequestDto.categoryIds()) {
-                Category category = categoryRepository.findById(categoryId)
-                        .orElseThrow(() -> new EntityNotFoundException(
-                                "Category with ID " + categoryId + " not found"));
-
-                categories.add(category);
-            }
-            book.setCategories(categories);
+            book.setCategories(
+                    getCategoriesByIds(updateBookRequestDto.categoryIds()));
         }
 
         Book updatedBook = bookRepository.save(book);
@@ -136,7 +121,34 @@ public class BookServiceImpl implements BookService {
                 .map(bookMapper::toDto);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Page<BookDtoWithoutCategoryIds> getBooksByCategoryId(Long id, Pageable pageable) {
+
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Category with ID " + id + " not found"
+                ));
+
+        return bookRepository.findAllByCategories_Id(category.getId(), pageable)
+                .map(bookMapper::toDtoWithoutCategories);
+    }
+
     private String normalizeIsbn(String isbn) {
         return isbn.replaceAll("[\\s-]", "");
+    }
+
+    private Set<Category> getCategoriesByIds(Set<Long> categoryIds) {
+        Set<Category> categories = new HashSet<>();
+
+        for (Long categoryId : categoryIds) {
+            Category category = categoryRepository.findById(categoryId)
+                    .orElseThrow(() -> new EntityNotFoundException(
+                            "Category with ID " + categoryId + " not found"));
+
+            categories.add(category);
+        }
+
+        return categories;
     }
 }

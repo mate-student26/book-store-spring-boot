@@ -19,6 +19,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 @Mapper(config = MapperConfig.class)
 public interface BookMapper {
 
+    @Mapping(target = "categoryIds", ignore = true)
     BookDto toDto(Book book);
 
     @Mapping(target = "categories", ignore = true)
