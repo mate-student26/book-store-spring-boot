@@ -39,9 +39,7 @@ public class BookController {
     @Operation(summary = "Get all books", description = "Get the list of all books")
     @PreAuthorize("hasRole('USER')")
     public Page<BookDto> getAll(
-            @ParameterObject
-            @PageableDefault(size = 10)
-            Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 10) Pageable pageable) {
         return bookService.findAll(pageable);
     }
 
@@ -79,9 +77,7 @@ public class BookController {
     @Operation(summary = "Search books", description = "Search books by specific parameters")
     @PreAuthorize("hasRole('USER')")
     public Page<BookDto> searchBooks(
-            @ParameterObject
-            @PageableDefault(size = 10)
-            Pageable pageable,
+            @ParameterObject @PageableDefault(size = 10) Pageable pageable,
             BookSearchParametersDto searchParameters,
             @RequestParam(defaultValue = "AND") SearchOperator operator) {
         return bookService.searchBooks(searchParameters, operator, pageable);
