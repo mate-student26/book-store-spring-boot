@@ -4,17 +4,21 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
-import lombok.Data;
+import java.util.Set;
+import lombok.Getter;
+import lombok.Setter;
 import org.example.bookstorespringboot.validation.Isbn;
 
-@Data
+@Getter
+@Setter
 public class CreateBookRequestDto {
 
-    @NotEmpty
+    @NotBlank
     private String title;
 
-    @NotEmpty
+    @NotBlank
     private String author;
 
     @NotBlank
@@ -28,4 +32,7 @@ public class CreateBookRequestDto {
     private String description;
 
     private String coverImage;
+
+    @NotEmpty(message = "At least one category must be selected")
+    private Set<@NotNull @Positive Long> categoryIds;
 }

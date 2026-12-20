@@ -18,7 +18,7 @@ public class GlobalExceptionHandler {
             EntityNotFoundException ex) {
 
         ErrorResponse error = new ErrorResponse(
-                "BOOK_NOT_FOUND",
+                "ENTITY_NOT_FOUND",
                 ex.getMessage(),
                 null,
                 LocalDateTime.now()
@@ -114,5 +114,17 @@ public class GlobalExceptionHandler {
                 LocalDateTime.now());
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+    }
+
+    @ExceptionHandler(CategoryAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleCategoryAlreadyExists(
+            CategoryAlreadyExistsException ex) {
+        ErrorResponse response = new ErrorResponse(
+                "CATEGORY_ALREADY_EXIST",
+                ex.getMessage(),
+                null,
+                LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 }

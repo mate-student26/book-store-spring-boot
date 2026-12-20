@@ -13,3 +13,7 @@ databaseChangeLog:
       file: db/changelog/changes/005-insert-admin-user.yml
   - include:
       file: db/changelog/changes/006-assign-admin-role.yml
+  - include:
+      file: db/changelog/changes/007-create-category-table.yml
+  - include:
+      file: db/changelog/changes/008-create-books-categories-table.yml
