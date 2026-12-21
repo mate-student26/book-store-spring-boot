@@ -17,21 +17,17 @@ public class ShoppingCartProvider {
     private final UserRepository userRepository;
 
     public ShoppingCart getCurrentUserShoppingCart() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = getCurrentUser();
 
-        return shoppingCartRepository.findByUser(user)
+        return shoppingCartRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new EntityNotFoundException(
                         "ShoppingCart not found"));
     }
 
     public ShoppingCart getOrCreateShoppingCart() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = getCurrentUser();
 
-        ShoppingCart shoppingCart = shoppingCartRepository.findByUser(user)
+        ShoppingCart shoppingCart = shoppingCartRepository.findByUserId(user.getId())
                 .orElseGet(() -> {
                     ShoppingCart newShoppingCart = new ShoppingCart();
                     newShoppingCart.setUser(user);
@@ -39,5 +35,13 @@ public class ShoppingCartProvider {
                 });
 
         return shoppingCart;
+    }
+
+    private User getCurrentUser() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        return user;
     }
 }

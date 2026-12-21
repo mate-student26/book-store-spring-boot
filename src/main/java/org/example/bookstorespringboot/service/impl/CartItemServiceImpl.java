@@ -1,6 +1,5 @@
 package org.example.bookstorespringboot.service.impl;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.example.bookstorespringboot.dto.AddBookToCartRequestDto;
 import org.example.bookstorespringboot.dto.CartItemDto;
@@ -16,6 +15,7 @@ import org.example.bookstorespringboot.service.CartItemService;
 import org.example.bookstorespringboot.service.ShoppingCartProvider;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -30,7 +30,8 @@ public class CartItemServiceImpl implements CartItemService {
     @Transactional
     public CartItemDto addBookToCart(AddBookToCartRequestDto addBookToCart) {
         Book book = bookRepository.findById(addBookToCart.bookId())
-                        .orElseThrow(() -> new EntityNotFoundException("Book not found"));
+                        .orElseThrow(() -> new EntityNotFoundException(
+                                "Book with ID " + addBookToCart.bookId() + " not found"));
 
         ShoppingCart currentUserShoppingCart = shoppingCartProvider
                 .getOrCreateShoppingCart();
@@ -81,7 +82,7 @@ public class CartItemServiceImpl implements CartItemService {
         CartItem cartItem = cartItemRepository
                 .findByIdAndShoppingCartUserEmail(id, email)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Cart item not found"
+                        "Cart item with ID " + id + " not found"
                 ));
 
         return cartItem;
