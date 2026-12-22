@@ -7,8 +7,10 @@ import org.example.bookstorespringboot.exception.RegistrationException;
 import org.example.bookstorespringboot.exception.RoleNotFoundException;
 import org.example.bookstorespringboot.mapper.UserMapper;
 import org.example.bookstorespringboot.model.Role;
+import org.example.bookstorespringboot.model.ShoppingCart;
 import org.example.bookstorespringboot.model.User;
 import org.example.bookstorespringboot.repository.RoleRepository;
+import org.example.bookstorespringboot.repository.ShoppingCartRepository;
 import org.example.bookstorespringboot.repository.UserRepository;
 import org.example.bookstorespringboot.service.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,6 +25,7 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
+    private final ShoppingCartRepository shoppingCartRepository;
 
     @Transactional
     @Override
@@ -41,6 +44,10 @@ public class UserServiceImpl implements UserService {
 
         user.getRoles().add(userRole);
         User savedUser = userRepository.save(user);
+
+        ShoppingCart newShoppingCart = new ShoppingCart();
+        newShoppingCart.setUser(savedUser);
+        shoppingCartRepository.save(newShoppingCart);
 
         return userMapper.toResponse(savedUser);
     }

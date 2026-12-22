@@ -63,7 +63,7 @@ public class CategoryController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Update category by ID", description = "Update category by ID")
     public CategoryDto updateCategory(
-            @PathVariable Long id,
+            @PathVariable @Positive Long id,
             @RequestBody @Valid UpdateCategoryRequestDto updateCategoryRequestDto) {
         return categoryService.update(id, updateCategoryRequestDto);
     }
@@ -73,7 +73,7 @@ public class CategoryController {
     @Operation(summary = "Delete category by ID",
             description = "Delete category by ID (soft delete)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteCategory(@PathVariable Long id) {
+    public void deleteCategory(@PathVariable @Positive Long id) {
         categoryService.deleteById(id);
     }
 
