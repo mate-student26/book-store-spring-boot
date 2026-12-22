@@ -1,5 +1,6 @@
 package org.example.bookstorespringboot.service;
 
+import java.nio.file.AccessDeniedException;
 import lombok.RequiredArgsConstructor;
 import org.example.bookstorespringboot.exception.EntityNotFoundException;
 import org.example.bookstorespringboot.model.ShoppingCart;
@@ -10,8 +11,6 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-
-import java.nio.file.AccessDeniedException;
 
 @Component
 @RequiredArgsConstructor

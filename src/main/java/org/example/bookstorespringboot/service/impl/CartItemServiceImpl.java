@@ -61,7 +61,8 @@ public class CartItemServiceImpl implements CartItemService {
     @Override
     @Transactional
     public CartItemDto updateBookInCart(Long id,
-                                        UpdateBookQuantityRequestDto updateBookQuantity) throws AccessDeniedException {
+                                        UpdateBookQuantityRequestDto updateBookQuantity)
+            throws AccessDeniedException {
 
         CartItem cartItem = userAndCartValidation(id);
         cartItem.setQuantity(updateBookQuantity.quantity());
