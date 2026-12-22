@@ -39,6 +39,7 @@ public class CategoryController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Add category", description = "Add category endpoint")
+    @ResponseStatus(HttpStatus.CREATED)
     public CategoryDto createCategory(
             @RequestBody @Valid CreateCategoryRequestDto createCategoryRequestDto) {
         return categoryService.save(createCategoryRequestDto);
@@ -55,7 +56,7 @@ public class CategoryController {
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('USER')")
     @Operation(summary = "Get category by ID", description = "Get category by ID")
-    public CategoryDto getCategoryById(@PathVariable Long id) {
+    public CategoryDto getCategoryById(@PathVariable @Positive Long id) {
         return categoryService.getById(id);
     }
 

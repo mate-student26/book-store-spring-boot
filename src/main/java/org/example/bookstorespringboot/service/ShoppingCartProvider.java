@@ -6,8 +6,12 @@ import org.example.bookstorespringboot.model.ShoppingCart;
 import org.example.bookstorespringboot.model.User;
 import org.example.bookstorespringboot.repository.ShoppingCartRepository;
 import org.example.bookstorespringboot.repository.UserRepository;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+
+import java.nio.file.AccessDeniedException;
 
 @Component
 @RequiredArgsConstructor
@@ -16,7 +20,7 @@ public class ShoppingCartProvider {
     private final ShoppingCartRepository shoppingCartRepository;
     private final UserRepository userRepository;
 
-    public ShoppingCart getCurrentUserShoppingCart() {
+    public ShoppingCart getCurrentUserShoppingCart() throws AccessDeniedException {
         User user = getCurrentUser();
 
         return shoppingCartRepository.findByUserId(user.getId())
@@ -24,7 +28,7 @@ public class ShoppingCartProvider {
                         "ShoppingCart not found"));
     }
 
-    public ShoppingCart getOrCreateShoppingCart() {
+    public ShoppingCart getOrCreateShoppingCart() throws AccessDeniedException {
         User user = getCurrentUser();
 
         ShoppingCart shoppingCart = shoppingCartRepository.findByUserId(user.getId())
@@ -37,8 +41,16 @@ public class ShoppingCartProvider {
         return shoppingCart;
     }
 
-    private User getCurrentUser() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+    private User getCurrentUser() throws AccessDeniedException {
+        Authentication authentication = SecurityContextHolder
+                .getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new AccessDeniedException("User is not authenticated");
+        }
+
+        String email = authentication.getName();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 

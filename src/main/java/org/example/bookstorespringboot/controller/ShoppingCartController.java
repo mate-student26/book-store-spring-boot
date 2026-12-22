@@ -3,6 +3,7 @@ package org.example.bookstorespringboot.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.example.bookstorespringboot.dto.AddBookToCartRequestDto;
 import org.example.bookstorespringboot.dto.CartItemDto;
@@ -22,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.nio.file.AccessDeniedException;
+
 @Tag(name = "Shopping cart controller", description = "Manage shopping cart")
 @RestController
 @RequestMapping("/api/cart")
@@ -34,15 +37,17 @@ public class ShoppingCartController {
     @GetMapping
     @PreAuthorize("hasRole('USER')")
     @Operation(summary = "Get shopping cart", description = "Get shopping cart")
-    public ShoppingCartDto getShoppingCart() {
+    public ShoppingCartDto getShoppingCart() throws AccessDeniedException {
         return shoppingCartService.getShoppingCart();
     }
 
     @PostMapping
     @PreAuthorize("hasRole('USER')")
     @Operation(summary = "Add cart item", description = "Add cart item")
+    @ResponseStatus(HttpStatus.CREATED)
     public CartItemDto addCartItem(
-            @RequestBody @Valid AddBookToCartRequestDto addBookToCartRequestDto) {
+            @RequestBody @Valid AddBookToCartRequestDto addBookToCartRequestDto)
+            throws AccessDeniedException {
         return cartItemService.addBookToCart(addBookToCartRequestDto);
     }
 
@@ -51,7 +56,8 @@ public class ShoppingCartController {
     @Operation(summary = "Update cart item", description = "Update cart item")
     public CartItemDto updateCartItem(
             @PathVariable Long cartItemId,
-            @RequestBody @Valid UpdateBookQuantityRequestDto updateBookQuantity) {
+            @RequestBody @Valid UpdateBookQuantityRequestDto updateBookQuantity)
+            throws AccessDeniedException {
         return cartItemService.updateBookInCart(cartItemId, updateBookQuantity);
     }
 
@@ -60,7 +66,7 @@ public class ShoppingCartController {
     @PreAuthorize("hasRole('USER')")
     @Operation(summary = "Delete cart item", description = "Delete cart item")
     public void deleteCartItem(
-            @PathVariable Long cartItemId) {
+            @PathVariable @Positive Long cartItemId) throws AccessDeniedException {
         cartItemService.deleteBookInCart(cartItemId);
     }
 }

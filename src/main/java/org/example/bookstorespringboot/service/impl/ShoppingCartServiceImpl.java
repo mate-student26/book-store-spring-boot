@@ -9,6 +9,8 @@ import org.example.bookstorespringboot.service.ShoppingCartService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.file.AccessDeniedException;
+
 @Service
 @RequiredArgsConstructor
 public class ShoppingCartServiceImpl implements ShoppingCartService {
@@ -18,8 +20,9 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
     @Override
     @Transactional(readOnly = true)
-    public ShoppingCartDto getShoppingCart() {
-        ShoppingCart currentUserShoppingCart = shoppingCartProvider.getCurrentUserShoppingCart();
+    public ShoppingCartDto getShoppingCart() throws AccessDeniedException {
+        ShoppingCart currentUserShoppingCart = shoppingCartProvider
+                .getCurrentUserShoppingCart();
 
         return shoppingCartMapper.toDto(currentUserShoppingCart);
     }

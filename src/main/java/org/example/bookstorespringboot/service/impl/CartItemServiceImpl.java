@@ -1,5 +1,6 @@
 package org.example.bookstorespringboot.service.impl;
 
+import java.nio.file.AccessDeniedException;
 import lombok.RequiredArgsConstructor;
 import org.example.bookstorespringboot.dto.AddBookToCartRequestDto;
 import org.example.bookstorespringboot.dto.CartItemDto;
@@ -13,6 +14,8 @@ import org.example.bookstorespringboot.repository.BookRepository;
 import org.example.bookstorespringboot.repository.CartItemRepository;
 import org.example.bookstorespringboot.service.CartItemService;
 import org.example.bookstorespringboot.service.ShoppingCartProvider;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +31,8 @@ public class CartItemServiceImpl implements CartItemService {
 
     @Override
     @Transactional
-    public CartItemDto addBookToCart(AddBookToCartRequestDto addBookToCart) {
+    public CartItemDto addBookToCart(AddBookToCartRequestDto addBookToCart)
+            throws AccessDeniedException {
         Book book = bookRepository.findById(addBookToCart.bookId())
                         .orElseThrow(() -> new EntityNotFoundException(
                                 "Book with ID " + addBookToCart.bookId() + " not found"));
@@ -56,7 +60,8 @@ public class CartItemServiceImpl implements CartItemService {
 
     @Override
     @Transactional
-    public CartItemDto updateBookInCart(Long id, UpdateBookQuantityRequestDto updateBookQuantity) {
+    public CartItemDto updateBookInCart(Long id,
+                                        UpdateBookQuantityRequestDto updateBookQuantity) throws AccessDeniedException {
 
         CartItem cartItem = userAndCartValidation(id);
         cartItem.setQuantity(updateBookQuantity.quantity());
@@ -67,17 +72,24 @@ public class CartItemServiceImpl implements CartItemService {
 
     @Override
     @Transactional
-    public void deleteBookInCart(Long id) {
+    public void deleteBookInCart(Long id) throws AccessDeniedException {
 
         CartItem cartItem = userAndCartValidation(id);
 
         cartItemRepository.delete(cartItem);
     }
 
-    private CartItem userAndCartValidation(Long id) {
+    private CartItem userAndCartValidation(Long id) throws AccessDeniedException {
 
-        String email = SecurityContextHolder.getContext()
-                .getAuthentication().getName();
+        Authentication authentication = SecurityContextHolder
+                .getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new AccessDeniedException("User is not authenticated");
+        }
+
+        String email = authentication.getName();
 
         CartItem cartItem = cartItemRepository
                 .findByIdAndShoppingCartUserEmail(id, email)
