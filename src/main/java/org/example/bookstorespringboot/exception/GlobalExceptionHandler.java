@@ -127,4 +127,40 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
+
+    @ExceptionHandler(EmptyShoppingCartException.class)
+    public ResponseEntity<ErrorResponse> handleEmptyShoppingCartException(
+            EmptyShoppingCartException ex) {
+        ErrorResponse response = new ErrorResponse(
+                "EMPTY_SHOPPING_CART",
+                ex.getMessage(),
+                null,
+                LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+
+    @ExceptionHandler(NoOrderItemsFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoOrderItemsFoundException(
+            NoOrderItemsFoundException ex) {
+        ErrorResponse response = new ErrorResponse(
+                "NO_ORDER_ITEM_FOUND",
+                ex.getMessage(),
+                null,
+                LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+
+    @ExceptionHandler(NoOrdersFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoOrdersFoundException(
+            NoOrdersFoundException ex) {
+        ErrorResponse response = new ErrorResponse(
+                "NO_ORDER_FOUND",
+                ex.getMessage(),
+                null,
+                LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
 }
