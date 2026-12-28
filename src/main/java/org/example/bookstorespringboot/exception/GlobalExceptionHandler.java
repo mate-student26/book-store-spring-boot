@@ -149,7 +149,7 @@ public class GlobalExceptionHandler {
                 null,
                 LocalDateTime.now());
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
     @ExceptionHandler(NoOrdersFoundException.class)
@@ -161,6 +161,6 @@ public class GlobalExceptionHandler {
                 null,
                 LocalDateTime.now());
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 }

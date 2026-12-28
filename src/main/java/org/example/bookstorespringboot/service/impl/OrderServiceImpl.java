@@ -1,7 +1,6 @@
 package org.example.bookstorespringboot.service.impl;
 
 import java.math.BigDecimal;
-import java.nio.file.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -27,6 +26,7 @@ import org.example.bookstorespringboot.repository.OrderRepository;
 import org.example.bookstorespringboot.service.OrderService;
 import org.example.bookstorespringboot.service.ShoppingCartProvider;
 import org.example.bookstorespringboot.service.UserService;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,8 +43,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public UserOrdersResponseDto createOrder(OrderRequestDto orderRequestDto)
-            throws AccessDeniedException {
+    public UserOrdersResponseDto createOrder(OrderRequestDto orderRequestDto) {
         ShoppingCart shoppingCart = shoppingCartProvider.getOrCreateShoppingCart();
 
         Set<CartItem> cartItems = shoppingCart.getCartItems();
@@ -91,16 +90,12 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<UserOrdersResponseDto> getOrders() throws AccessDeniedException {
+    public List<UserOrdersResponseDto> getOrders() {
         User user = userService.getCurrentUser();
 
-        List<Order> orders = orderRepository.findAllByUser(user);
-
-        if (orders.isEmpty()) {
-            throw new NoOrdersFoundException("No orders found for user: " + user.getEmail());
-        }
-
-        return orderMapper.toUserOrdersResponseDtoList(orders);
+        return orderMapper.toUserOrdersResponseDtoList(
+                orderRepository.findAllByUser(user)
+        );
     }
 
     @Override
@@ -120,8 +115,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<OrderItemByOrderResponseDto> getOrderItemsByOrderId(Long id)
-            throws AccessDeniedException {
+    public List<OrderItemByOrderResponseDto> getOrderItemsByOrderId(Long id) {
         User user = userService.getCurrentUser();
 
         Order order = orderRepository.findByIdAndUser(id, user).orElseThrow(
@@ -139,7 +133,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional(readOnly = true)
     public OrderItemByOrderResponseDto getOrderItemByOrderIdAndOrderItemId(
-            Long orderId, Long orderItemId) throws AccessDeniedException {
+            Long orderId, Long orderItemId) {
 
         User user = userService.getCurrentUser();
 

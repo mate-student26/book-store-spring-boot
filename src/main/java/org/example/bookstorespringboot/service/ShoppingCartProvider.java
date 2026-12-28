@@ -1,6 +1,5 @@
 package org.example.bookstorespringboot.service;
 
-import java.nio.file.AccessDeniedException;
 import lombok.RequiredArgsConstructor;
 import org.example.bookstorespringboot.exception.EntityNotFoundException;
 import org.example.bookstorespringboot.model.ShoppingCart;
@@ -15,7 +14,7 @@ public class ShoppingCartProvider {
     private final ShoppingCartRepository shoppingCartRepository;
     private final UserService userService;
 
-    public ShoppingCart getCurrentUserShoppingCart() throws AccessDeniedException {
+    public ShoppingCart getCurrentUserShoppingCart() {
         User user = userService.getCurrentUser();
 
         return shoppingCartRepository.findByUserId(user.getId())
@@ -23,7 +22,7 @@ public class ShoppingCartProvider {
                         "ShoppingCart not found"));
     }
 
-    public ShoppingCart getOrCreateShoppingCart() throws AccessDeniedException {
+    public ShoppingCart getOrCreateShoppingCart() {
         User user = userService.getCurrentUser();
 
         ShoppingCart shoppingCart = shoppingCartRepository.findByUserId(user.getId())

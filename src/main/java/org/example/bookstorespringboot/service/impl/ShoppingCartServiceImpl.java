@@ -1,6 +1,5 @@
 package org.example.bookstorespringboot.service.impl;
 
-import java.nio.file.AccessDeniedException;
 import lombok.RequiredArgsConstructor;
 import org.example.bookstorespringboot.dto.ShoppingCartDto;
 import org.example.bookstorespringboot.mapper.ShoppingCartMapper;
@@ -19,7 +18,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
     @Override
     @Transactional(readOnly = true)
-    public ShoppingCartDto getShoppingCart() throws AccessDeniedException {
+    public ShoppingCartDto getShoppingCart() {
         ShoppingCart currentUserShoppingCart = shoppingCartProvider
                 .getCurrentUserShoppingCart();
 

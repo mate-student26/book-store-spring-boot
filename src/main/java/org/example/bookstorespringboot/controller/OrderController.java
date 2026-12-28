@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
-import java.nio.file.AccessDeniedException;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.example.bookstorespringboot.dto.OrderItemByOrderResponseDto;
@@ -36,7 +35,7 @@ public class OrderController {
     @Operation(summary = "Create order", description = "Place order by the user")
     @ResponseStatus(HttpStatus.CREATED)
     public UserOrdersResponseDto createOrder(
-            @RequestBody @Valid OrderRequestDto orderRequestDto) throws AccessDeniedException {
+            @RequestBody @Valid OrderRequestDto orderRequestDto) {
         return orderService.createOrder(orderRequestDto);
     }
 
@@ -44,7 +43,7 @@ public class OrderController {
     @PreAuthorize("hasRole('USER')")
     @Operation(summary = "Get orders", description = "Get all user's orders")
     @ResponseStatus(HttpStatus.OK)
-    public List<UserOrdersResponseDto> getOrders() throws AccessDeniedException {
+    public List<UserOrdersResponseDto> getOrders() {
         return orderService.getOrders();
     }
 
@@ -54,8 +53,7 @@ public class OrderController {
     @ResponseStatus(HttpStatus.OK)
     public UserOrdersResponseDto updateOrderStatus(
             @PathVariable @Positive Long id,
-            @RequestBody @Valid OrderStatusUpdateRequestDto updateRequestDto)
-            throws AccessDeniedException {
+            @RequestBody @Valid OrderStatusUpdateRequestDto updateRequestDto) {
         return orderService.updateOrderStatus(id, updateRequestDto);
     }
 
@@ -64,8 +62,7 @@ public class OrderController {
     @Operation(summary = "Get items by id", description = "Get all items by order ID")
     @ResponseStatus(HttpStatus.OK)
     public List<OrderItemByOrderResponseDto> getOrderItemsByOrderId(
-            @PathVariable @Positive Long id)
-            throws AccessDeniedException {
+            @PathVariable @Positive Long id) {
         return orderService.getOrderItemsByOrderId(id);
     }
 
@@ -76,7 +73,7 @@ public class OrderController {
     @ResponseStatus(HttpStatus.OK)
     public OrderItemByOrderResponseDto getOrderItemByOrderIdAndOrderItemId(
             @PathVariable @Positive Long orderId,
-            @PathVariable @Positive Long orderItemId) throws AccessDeniedException {
+            @PathVariable @Positive Long orderItemId) {
         return orderService.getOrderItemByOrderIdAndOrderItemId(orderId, orderItemId);
     }
 }

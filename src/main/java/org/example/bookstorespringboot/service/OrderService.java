@@ -1,6 +1,5 @@
 package org.example.bookstorespringboot.service;
 
-import java.nio.file.AccessDeniedException;
 import java.util.List;
 import org.example.bookstorespringboot.dto.OrderItemByOrderResponseDto;
 import org.example.bookstorespringboot.dto.OrderRequestDto;
@@ -9,17 +8,16 @@ import org.example.bookstorespringboot.dto.UserOrdersResponseDto;
 
 public interface OrderService {
 
-    UserOrdersResponseDto createOrder(OrderRequestDto orderRequestDto) throws AccessDeniedException;
+    UserOrdersResponseDto createOrder(OrderRequestDto orderRequestDto);
 
-    List<UserOrdersResponseDto> getOrders() throws AccessDeniedException;
+    List<UserOrdersResponseDto> getOrders();
 
     UserOrdersResponseDto updateOrderStatus(
             Long id,
-            OrderStatusUpdateRequestDto updateRequestDto) throws AccessDeniedException;
+            OrderStatusUpdateRequestDto updateRequestDto);
 
-    List<OrderItemByOrderResponseDto> getOrderItemsByOrderId(Long id)
-            throws AccessDeniedException;
+    List<OrderItemByOrderResponseDto> getOrderItemsByOrderId(Long id);
 
     OrderItemByOrderResponseDto getOrderItemByOrderIdAndOrderItemId(
-            Long orderId, Long orderItemId) throws AccessDeniedException;
+            Long orderId, Long orderItemId);
 }

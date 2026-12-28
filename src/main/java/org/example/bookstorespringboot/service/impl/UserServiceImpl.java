@@ -1,6 +1,5 @@
 package org.example.bookstorespringboot.service.impl;
 
-import java.nio.file.AccessDeniedException;
 import lombok.RequiredArgsConstructor;
 import org.example.bookstorespringboot.dto.UserRegistrationRequestDto;
 import org.example.bookstorespringboot.dto.UserResponseDto;
@@ -15,6 +14,7 @@ import org.example.bookstorespringboot.repository.RoleRepository;
 import org.example.bookstorespringboot.repository.ShoppingCartRepository;
 import org.example.bookstorespringboot.repository.UserRepository;
 import org.example.bookstorespringboot.service.UserService;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -58,7 +58,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User getCurrentUser() throws AccessDeniedException {
+    public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder
                 .getContext().getAuthentication();
 
