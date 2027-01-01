@@ -48,7 +48,7 @@ public class BookSpecificationBuilder implements SpecificationBuilder<Book> {
                     .toArray(String[]::new);
 
             if (filteredTitles.length > 0) {
-                predicates.add(root.get("title").in(filteredTitles));
+                predicates.add(root.get("title").in(Arrays.asList(filteredTitles)));
             }
         }
 
@@ -64,7 +64,7 @@ public class BookSpecificationBuilder implements SpecificationBuilder<Book> {
                     .toArray(String[]::new);
 
             if (filteredAuthors.length > 0) {
-                predicates.add(root.get("author").in(filteredAuthors));
+                predicates.add(root.get("author").in(Arrays.asList(filteredAuthors)));
             }
         }
     }
